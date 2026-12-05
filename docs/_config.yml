@@ -32,6 +32,8 @@ aux_links:
     - https://github.com/boundwize/jsonrecast
   Packagist:
     - https://packagist.org/packages/boundwize/jsonrecast
+  Sponsor:
+    - https://github.com/sponsors/samsonasik
 
 callouts:
   important:

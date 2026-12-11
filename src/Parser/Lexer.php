@@ -167,8 +167,11 @@ final class Lexer
     {
         $this->advance();
 
-        while (! $this->isAtEnd()) {
-            $char = $this->currentChar();
+        $source = $this->source;
+        $length = $this->length;
+
+        while ($this->offset < $length) {
+            $char = $source[$this->offset];
 
             if ($char === '"') {
                 $this->advance();
@@ -184,12 +187,22 @@ final class Lexer
                 );
             }
 
-            if (ord($char) < 0x20) {
+            $byte = ord($char);
+
+            if ($byte < 0x20) {
                 throw $this->error('Control character is not allowed in JSON string.');
             }
 
             if ($char !== '\\') {
-                $this->advance();
+                // Control characters were rejected above, so an ordinary string
+                // character is never a line break and the cursor can be updated
+                // directly. UTF-8 continuation bytes do not start a new column.
+                $this->offset++;
+
+                if ($byte < 0x80 || $byte > 0xBF) {
+                    $this->column++;
+                }
+
                 continue;
             }
 

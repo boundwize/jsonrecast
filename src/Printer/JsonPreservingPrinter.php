@@ -600,9 +600,7 @@ final class JsonPreservingPrinter implements JsonPrinter
                 );
 
             $itemPrintContext = $isChangingIndent && WhitespaceHelper::lastNewlinePosition($beforeItem) < 0
-                ? $childPrintContext->withIndentation(
-                    $targetOpeningIndentation ?? $printContext->indentation(),
-                )
+                ? $childPrintContext->withIndentation($targetOpeningIndentation)
                 : $childPrintContext->afterText($beforeItem);
             $itemLayouts[$i]  = [$beforeItem, $afterValue, $itemPrintContext];
         }
@@ -1765,7 +1763,7 @@ final class JsonPreservingPrinter implements JsonPrinter
             break;
         }
 
-        if ($previousOffset !== null && $previousIndex !== null && $nextOffset !== null && $nextIndex !== null) {
+        if ($previousOffset !== null && $nextOffset !== null) {
             $baseOffset = $previousOffset < $nextOffset ? $previousOffset : $nextOffset;
             $runLength  = $nextIndex - $previousIndex - 1;
             $position   = $index - $previousIndex;
@@ -1773,14 +1771,14 @@ final class JsonPreservingPrinter implements JsonPrinter
             return $baseOffset + ($position / ($runLength + 1));
         }
 
-        if ($previousOffset !== null && $previousIndex !== null) {
+        if ($previousOffset !== null) {
             $runLength = count($items) - $previousIndex - 1;
             $position  = $index - $previousIndex;
 
             return $previousOffset + ($position / ($runLength + 1));
         }
 
-        if ($nextOffset !== null && $nextIndex !== null) {
+        if ($nextOffset !== null) {
             $runLength = $nextIndex;
             $position  = $nextIndex - $index;
 
